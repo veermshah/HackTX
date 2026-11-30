@@ -5,6 +5,7 @@ import requests
 from pyzbar.pyzbar import decode
 import time
 import os
+import json
 
 def BarcodeReader(image):
     img = cv2.imread(image)
@@ -16,17 +17,20 @@ def BarcodeReader(image):
             if barcode.data != "": 
                 try:
                     #return ["Oojami - Time Is Now (Music CD)", "https://images.barcodelookup.com/449/4498117-1.jpg"]
-                    response = requests.get("https://api.barcodelookup.com/v3/products?barcode=" + barcode.data.decode(
-                        "utf-8") + "&formatted=y&key=" + st.secrets["barcode_api_key"])
+                    if "barcode_api_key" not in st.secrets:
+                        st.write("Add barcode_api_key to .streamlit/secrets.toml to look up products.")
+                        return None
+                    response = requests.get("https://api.barcodelookup.com/v3/products", params={
+                        "barcode": barcode.data.decode("utf-8"), "formatted": "y", "key": st.secrets["barcode_api_key"]})
                     response.raise_for_status()
                     data = response.json()
                     return [data['products'][0]['title'], data['products'][0]['images'][0]]
                 except requests.exceptions.HTTPError as http_err:
-                    print(f"HTTP error occurred: {http_err}")
-                    st.write(f"HTTP error occurred: {http_err}")
+                    print(f"Barcode lookup failed with HTTP {http_err.response.status_code}")
+                    st.write(f"Barcode lookup failed with HTTP {http_err.response.status_code}")
                 except requests.exceptions.RequestException as req_err:
-                    print(f"Request exception occurred: {req_err}")
-                    st.write(f"Request exception occurred: {req_err}")
+                    print(f"Barcode lookup request failed: {type(req_err).__name__}")
+                    st.write(f"Barcode lookup request failed: {type(req_err).__name__}")
                 except json.decoder.JSONDecodeError as json_err:
                     print("Error parsing JSON data:", json_err)
                     st.write("Error parsing JSON data:", json_err)
