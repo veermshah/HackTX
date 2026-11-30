@@ -16,4 +16,11 @@ pip install -r requirements.txt
 streamlit run final.py
 ```
 
+Put your keys in `.streamlit/secrets.toml`:
+
+```toml
+apikey = "your-openai-key"
+barcode_api_key = "your-barcodelookup-key"
+```
+
 [Devpost](https://devpost.com/software/pantry-chef-npzkqa)
