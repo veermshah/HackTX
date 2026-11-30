@@ -17,7 +17,7 @@ def BarcodeReader(image):
                 try:
                     #return ["Oojami - Time Is Now (Music CD)", "https://images.barcodelookup.com/449/4498117-1.jpg"]
                     response = requests.get("https://api.barcodelookup.com/v3/products?barcode=" + barcode.data.decode(
-                        "utf-8") + "&formatted=y&key=qim1lskytd7i8gj8606javkwjpnw50")
+                        "utf-8") + "&formatted=y&key=" + st.secrets["barcode_api_key"])
                     response.raise_for_status()
                     data = response.json()
                     return [data['products'][0]['title'], data['products'][0]['images'][0]]
